@@ -82,6 +82,10 @@ import { PivotTableChartPlugin as PivotTableChartPluginV2 } from '@superset-ui/p
 import { HandlebarsChartPlugin } from '@superset-ui/plugin-chart-handlebars';
 import { FilterPlugins } from 'src/constants';
 import TimeTableChartPlugin from '../TimeTable';
+import {
+  SupersetPluginChartGauge,
+  CustomPivotTableChartPlugin,
+} from '../plugins';
 
 export default class MainPreset extends Preset {
   constructor() {
@@ -116,6 +120,10 @@ export default class MainPreset extends Preset {
         new EchartsSankeyChartPlugin().configure({ key: 'sankey_v2' }),
         new EchartsTreemapChartPlugin().configure({ key: 'treemap_v2' }),
         new EchartsGaugeChartPlugin().configure({ key: 'gauge_chart' }),
+        new SupersetPluginChartGauge().configure({ key: 'custom_gauge_chart' }),
+        new CustomPivotTableChartPlugin().configure({
+          key: 'custom_pivot_table',
+        }),
         new EchartsGraphChartPlugin().configure({ key: 'graph_chart' }),
         new EchartsRadarChartPlugin().configure({ key: 'radar' }),
         new EchartsMixedTimeseriesChartPlugin().configure({
@@ -131,6 +139,9 @@ export default class MainPreset extends Preset {
         new PartitionChartPlugin().configure({ key: 'partition' }),
         new EchartsPieChartPlugin().configure({ key: 'pie' }),
         new PivotTableChartPluginV2().configure({ key: 'pivot_table_v2' }),
+        new CustomPivotTableChartPlugin().configure({
+          key: 'custom_pivot_table',
+        }),
         new RoseChartPlugin().configure({ key: 'rose' }),
         new SankeyChartPlugin().configure({ key: 'sankey' }),
         new TableChartPlugin().configure({ key: 'table' }),

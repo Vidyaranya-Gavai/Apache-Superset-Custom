@@ -22,12 +22,16 @@
 # unique random secure passwords and SECRET_KEY.
 # -----------------------------------------------------------------------
 x-superset-depends-on: &superset-depends-on
-  - db
   - redis
 x-superset-volumes:
   &superset-volumes # /app/pythonpath_docker will be appended to the PYTHONPATH in the final container
   - ./docker:/app/docker
   - superset_home:/app/superset_home
+  # Custom configuration files
+  - ./docker/pythonpath_dev/superset_config.py:/app/pythonpath/superset_config.py
+  - ./docker/pythonpath_dev/custom_user_model.py:/app/pythonpath/custom_user_model.py
+  - ./docker/pythonpath_dev/custom_template_processor.py:/app/pythonpath/custom_template_processor.py
+  - ./docker/pythonpath_dev/logo.png:/app/superset/static/assets/images/logo.png
 
 x-common-build: &common-build
   context: .
@@ -43,25 +47,11 @@ services:
     volumes:
       - redis:/data
 
-  db:
-    env_file:
-      - path: docker/.env # default
-        required: true
-      - path: docker/.env-local # optional override
-        required: false
-    image: postgres:15
-    container_name: superset_db
-    restart: unless-stopped
-    volumes:
-      - db_home:/var/lib/postgresql/data
-      - ./docker/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
 
   superset:
     env_file:
-      - path: docker/.env # default
+      - path: .env # default
         required: true
-      - path: docker/.env-local # optional override
-        required: false
     build:
       <<: *common-build
     container_name: superset_app
@@ -69,7 +59,11 @@ services:
     user: "root"
     restart: unless-stopped
     ports:
-      - 8088:8088
+      - 8089:8088
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PYTHONPATH: "/app/pythonpath"
     depends_on: *superset-depends-on
     volumes: *superset-volumes
 
@@ -79,10 +73,12 @@ services:
       <<: *common-build
     command: ["/app/docker/docker-init.sh"]
     env_file:
-      - path: docker/.env # default
+      - path: .env # default
         required: true
-      - path: docker/.env-local # optional override
-        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PYTHONPATH: "/app/pythonpath"
     depends_on: *superset-depends-on
     user: "root"
     volumes: *superset-volumes
@@ -95,10 +91,12 @@ services:
     container_name: superset_worker
     command: ["/app/docker/docker-bootstrap.sh", "worker"]
     env_file:
-      - path: docker/.env # default
+      - path: .env # default
         required: true
-      - path: docker/.env-local # optional override
-        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PYTHONPATH: "/app/pythonpath"
     restart: unless-stopped
     depends_on: *superset-depends-on
     user: "root"
@@ -116,10 +114,12 @@ services:
     container_name: superset_worker_beat
     command: ["/app/docker/docker-bootstrap.sh", "beat"]
     env_file:
-      - path: docker/.env # default
+      - path: .env # default
         required: true
-      - path: docker/.env-local # optional override
-        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PYTHONPATH: "/app/pythonpath"
     restart: unless-stopped
     depends_on: *superset-depends-on
     user: "root"
@@ -129,8 +129,6 @@ services:
 
 volumes:
   superset_home:
-    external: false
-  db_home:
     external: false
   redis:
     external: false
